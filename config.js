@@ -36,14 +36,14 @@ const CONFIG = {
   coverImages: [
     { src: R + "cover-1.jpg", alt: "Rendering of the lounge strip along the south railing: two sofa groups with low tables under a large square umbrella, trees in planters on the left, the skyline beyond the glass rail", caption: "The lounge strip as sofa groups under shade" },
     { src: R + "cover-2.jpg", alt: "Rendering of the dining area seen across the sedum bed: three wooden tables under a dark slatted pergola with woven lanterns and heaters, planters between the tables", caption: "Dining under a pergola by the grill" },
-    { src: R + "cover-3.jpg", alt: "Rendering of the west end paved and furnished: two sofas around a gas fire table, rust-coloured planters with trees and grasses, dining tables under umbrellas to the right", caption: "The planted rectangle as a paved fire-table lounge" },
+    { src: R + "cover-3.jpg", alt: "Rendering of the west end paved and furnished: two sofas around a gas fire table, a second sofa group behind it, copper-toned planters with trees and grasses, dining tables under umbrellas to the right", caption: "The planted rectangle as a paved fire-table lounge" },
     { src: R + "cover-4.jpg", alt: "Rendering of the terrace at dusk: string lights and lanterns under the pergola, lit planters, a fire table near the railing and under-bench lighting along the parapet", caption: "The roof after dark, with lighting and fire" },
   ],
   beforeAfter: [
     {
       before: R + "before-after/V4-today.jpg",
       after: R + "before-after/V4-after.jpg",
-      caption: "The dining area along the bulkhead. Left of the handle is the roof today; right is a concept.",
+      caption: "The dining area and the west end. Left of the handle is the roof today; right is one idea, with the planted bed paved and furnished.",
     },
   ],
 
@@ -92,7 +92,7 @@ const CONFIG = {
     options: [
       { key: "keep", name: "Keep it as it is", text: "The sedum stays as planted. Keeps the green view and a cooler surface; the area stays something to look at rather than use." },
       { key: "turf", name: "Replace it with artificial turf", text: "A flat lawn for games, kids and yoga. Removes the planted view, and turf runs much hotter than planting in summer sun." },
-      { key: "pave", name: "Pave it to match and furnish it", text: "Paving like the rest of the roof, with seating and tables on it. Adds usable floor; the planting goes for good." },
+      { key: "pave", name: "Pave it to match and furnish it", text: "Paving like the rest of the roof, furnished as separate conversation areas: a fire-table sofa group and a second lounge behind it, divided by copper-toned planters. Adds usable floor; the planting goes for good." },
       { key: "deck", name: "Build a raised deck over it", text: "A wood platform on top, furnished like the turf option with a lounge group and a row of chaises, with no roof-membrane work. Covers the planting while it is in place." },
     ],
   },
