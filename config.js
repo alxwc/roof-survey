@@ -6,7 +6,7 @@ const R = "renders/survey/"; // under imageRoot
 
 const CONFIG = {
   building: "Roof terrace survey",
-  version: "2026-12-09-v5",
+  version: "2026-12-09-v6",
 
   // Where responses go, first match wins:
   //   1. supabase.url set: insert into the Supabase table (see supabase.sql; the key is the public anon key).
@@ -20,11 +20,12 @@ const CONFIG = {
 
   /* 1. Cover ------------------------------------------------------------ */
   cover: {
-    heading: "The roof could be much more",
+    heading: "Roof Terrace Improvement Survey",
     paragraph:
-      "These are early renderings of what our roof terrace could become. Nothing is decided. " +
-      "Before any design goes further, the committee wants each household's view: how you use the roof now, " +
-      "what you would change, and what would bring you up more often. Please answer for yourself, not for what you think neighbours want.",
+      "We're a few of your neighbours on the roof committee, and we think the roof could be a much nicer place to spend time. " +
+      "The pictures here are early ideas, not decisions. Before anything goes further, we'd like to hear from every household: " +
+      "how you use the roof today, what you'd change, and what would get you up there more often. " +
+      "There are no wrong answers, so tell us what you'd actually like.",
     meta: "About five minutes. Your answers save on this device as you go.",
     crossfadeMs: 6500,
     beforeAfterHeading: "Same view, today and one idea",
@@ -52,18 +53,19 @@ const CONFIG = {
     nameLabel: "Your name",
     unitLabel: "Unit number",
     emailLabel: "Email",
-    optional: "Optional",
     required: "Required",
-    note: "Your unit lets us count one response per home; name and email are only for follow-up, and results are shared as totals, never by unit.",
+    note: "Your unit lets us count one response per home. Your name and email are only so the committee can follow up, and results are shared as totals, never by unit.",
+    nameError: "Enter your name to continue.",
     unitError: "Enter your unit number to continue.",
-    emailError: "That email does not look complete. Fix it or leave it blank.",
+    emailMissing: "Enter your email to continue.",
+    emailError: "That email does not look complete.",
   },
 
   /* 3. Roof use --------------------------------------------------------- */
   usage: {
     heading: "How you use the roof now",
-    frequencyLabel: "In the last 30 days, how many times did you go up to the roof?",
-    frequencyOptions: ["None", "Once or twice", "3 to 5 times", "6 or more"],
+    frequencyLabel: "In the warmer months, when the roof is in season, about how often do you go up?",
+    frequencyOptions: ["Never", "Once or twice a month", "About once a week", "Several times a week"],
     stoppedLabel: "If you went up less than you would like, what stopped you?",
     stoppedPlaceholder: "Too hot, nowhere comfortable to sit, nothing to do up there, did not think of it...",
     valuesLabel: "What do you value most about the roof today?",
@@ -84,7 +86,7 @@ const CONFIG = {
   /* 4. The planted rectangle (shuffled per respondent) ------------------ */
   rectangle: {
     heading: "The planted rectangle",
-    lead: "The 17 by 45 foot sedum bed at the west end is the roof's largest single open area. Here are four things that could happen to it. Pick the one you would most like. The order is shuffled for each household.",
+    lead: "The 17 by 45 foot sedum bed at the west end is the roof's largest single open area. Here are four things that could happen to it. Pick the one you would most like.",
     noViewLabel: "No strong view",
     image: (o) => `${R}rectangle/${o.key}.jpg`,
     options: [
@@ -100,7 +102,7 @@ const CONFIG = {
   layoutStep: {
     heading: "Layout: where things go",
     lead: "Each option arranges seating, dining and shade differently. This is about arrangement only; style comes next.",
-    nonBinding: "Nothing here is binding. Your pick tells the committee which ideas to develop further. Order is shuffled.",
+    nonBinding: "Nothing here is binding. Your pick tells the committee which ideas to develop further.",
     noViewLabel: "No strong view",
   },
   layouts: [
@@ -112,7 +114,7 @@ const CONFIG = {
   styleStep: {
     heading: "Style: how it looks and feels",
     lead: "The same roof in different materials and colours. Pick the one you would most like to see, whatever layout you chose.",
-    nonBinding: "Non-binding, like the layout question. Order is shuffled.",
+    nonBinding: "Non-binding, like the layout question.",
     noViewLabel: "No strong view",
   },
   styles: [
@@ -145,8 +147,6 @@ const CONFIG = {
     heading: "The roof committee",
     question: "If you're interested in joining the roof committee, please explain why you're interested and why you feel you would be a good fit.",
     optional: "Optional. Leave blank if you're not interested.",
-    emailPrompt: "Add an email so the committee can reach you",
-    emailHint: "Optional. You can also leave a note under your door.",
   },
 
   /* 10. General thoughts ------------------------------------------------ */

@@ -353,10 +353,12 @@ function renderAbout() {
     el("h2", { id: "h-about", text: a.heading }),
     el("p", { class: "hint", id: "about-note", text: a.note }),
     textField({
-      id: "name", label: a.nameLabel, tag: optionalTag(a.optional), value: state.about.name,
-      attrs: { autocomplete: "name", maxlength: 80 },
-      oninput: (e) => { state.about.name = e.target.value; saveDraft(); },
+      id: "name", label: a.nameLabel, tag: el("span", { class: "required", text: a.required }), value: state.about.name,
+      attrs: { autocomplete: "name", maxlength: 80, required: true, "aria-required": "true" },
+      describedBy: "name-error",
+      oninput: (e) => { state.about.name = e.target.value; clearError("name"); saveDraft(); },
     }),
+    el("p", { class: "field-error", id: "name-error" }),
     textField({
       id: "unit", label: a.unitLabel, tag: el("span", { class: "required", text: a.required }), value: state.about.unit,
       attrs: { autocomplete: "off", autocapitalize: "characters", maxlength: 8, required: true, "aria-required": "true" },
@@ -365,8 +367,8 @@ function renderAbout() {
     }),
     el("p", { class: "field-error", id: "unit-error" }),
     textField({
-      id: "email", type: "email", label: a.emailLabel, tag: optionalTag(a.optional), value: state.about.email,
-      attrs: { autocomplete: "email", inputmode: "email", maxlength: 120, autocapitalize: "off", spellcheck: "false" },
+      id: "email", type: "email", label: a.emailLabel, tag: el("span", { class: "required", text: a.required }), value: state.about.email,
+      attrs: { autocomplete: "email", inputmode: "email", maxlength: 120, autocapitalize: "off", spellcheck: "false", required: true, "aria-required": "true" },
       describedBy: "email-error",
       oninput: (e) => { state.about.email = e.target.value.trim(); clearError("email"); saveDraft(); },
     }),
@@ -512,28 +514,12 @@ function renderElements() {
 
 function renderCommittee() {
   const c = CONFIG.committee;
-  const emailBox = el("div", { class: "field committee-email" });
-  const interested = () => typeof state.committee === "string" && state.committee.trim().length > 0;
-  const sync = () => { emailBox.hidden = !(interested() && !emailBox.dataset.hadEmail); };
-  if (state.about.email) emailBox.dataset.hadEmail = "1"; // already gave one on screen 2
-  const input = el("input", {
-    type: "email", id: "committee-email", autocomplete: "email", inputmode: "email", maxlength: 120,
-    autocapitalize: "off", spellcheck: "false", "aria-describedby": "committee-email-hint",
-    oninput: (ev) => { state.about.email = ev.target.value.trim(); saveDraft(); },
-  });
-  input.value = state.about.email || "";
-  emailBox.append(
-    el("label", { for: "committee-email", class: "q q-small", text: c.emailPrompt }),
-    el("p", { class: "hint", id: "committee-email-hint", text: c.emailHint }),
-    input
-  );
-  if (typeof state.committee !== "string" || ["yes", "maybe", "no"].includes(state.committee)) state.committee = "";
+  if (typeof state.committee !== "string") state.committee = "";
   const ta = el("textarea", {
     id: "committee-text", rows: 6, maxlength: 2000, "aria-describedby": "committee-hint",
-    oninput: (e) => { state.committee = e.target.value; saveDraft(); sync(); },
+    oninput: (e) => { state.committee = e.target.value; saveDraft(); },
   });
   ta.value = state.committee;
-  sync();
   return el("section", { class: "step", "aria-labelledby": "h-committee" }, [
     el("h2", { id: "h-committee", text: c.heading }),
     el("div", { class: "field" }, [
@@ -541,7 +527,6 @@ function renderCommittee() {
       el("p", { class: "hint", id: "committee-hint", text: c.optional }),
       ta,
     ]),
-    emailBox,
   ]);
 }
 
@@ -580,7 +565,7 @@ const RENDER = {
 };
 
 /* ------------------------------------------------------------------ */
-/* Validation. Unit is required; single-choice design questions need a  */
+/* Validation. Name, unit and email are required; single-choice design questions need a  */
 /* pick (each has "No strong view"); unrated elements get one nudge.    */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -588,8 +573,10 @@ let elementsNudged = false;
 
 function validate(stepKey) {
   if (stepKey === "about") {
+    if (!state.about.name.trim()) { setError("name", CONFIG.about.nameError); return CONFIG.about.nameError; }
     if (!state.about.unit) { setError("unit", CONFIG.about.unitError); return CONFIG.about.unitError; }
-    if (state.about.email && !EMAIL_RE.test(state.about.email)) { setError("email", CONFIG.about.emailError); return CONFIG.about.emailError; }
+    if (!state.about.email) { setError("email", CONFIG.about.emailMissing); return CONFIG.about.emailMissing; }
+    if (!EMAIL_RE.test(state.about.email)) { setError("email", CONFIG.about.emailError); return CONFIG.about.emailError; }
   }
   const pick = 'Please pick one option, or "No strong view".';
   if (stepKey === "rectangle" && !state.rectangle) return pick;
