@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Roof terrace survey</title>
+<meta name="description" content="A short survey on the future of our roof terrace. About five minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Fraunces:opsz,wght,SOFT@9..144,400;9..144,500;9..144,600,50&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="survey.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the questions</a>
+
+<header class="top" role="banner">
+  <div class="top-row">
+    <span class="top-title" id="building-name"></span>
+    <span class="top-step" id="step-label" aria-live="polite"></span>
+  </div>
+  <div class="progress" role="progressbar" aria-labelledby="step-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+    <span class="progress-fill" id="progress-fill"></span>
+  </div>
+</header>
+
+<main id="main" class="page" tabindex="-1">
+  <!-- Sections are rendered by survey.js from CONFIG. -->
+  <noscript><p class="notice">This survey needs JavaScript. Please enable it or ask a committee member for a paper copy.</p></noscript>
+</main>
+
+<nav class="footer-nav" aria-label="Survey navigation" id="footer-nav">
+  <button type="button" class="btn btn-quiet" id="btn-back">Back</button>
+  <button type="button" class="btn btn-primary" id="btn-next">Continue</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="survey.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+/* Roof terrace resident survey: all copy, images, options and the submit endpoint.
+   Loaded before survey.js (the generic renderer) and by ../review/ (the final-review page).
+   Swap content here without touching index.html or survey.js. */
+
+const R = "renders/survey/"; // under imageRoot
+
+const CONFIG = {
+  building: "Roof terrace survey",
+  version: "2026-12-09-v5",
+
+  // Where responses go, first match wins:
+  //   1. supabase.url set: insert into the Supabase table (see supabase.sql; the key is the public anon key).
+  //   2. endpoint set: POST to that URL (the Google Apps Script alternative in README.md).
+  //   3. neither: the local dev server (POST ./submit).
+  supabase: { url: "", anonKey: "", table: "roof_survey_responses" },
+  endpoint: "",
+
+  // Image paths below are relative to imageRoot, which is relative to app/roof/survey/.
+  imageRoot: "",
+
+  /* 1. Cover ------------------------------------------------------------ */
+  cover: {
+    heading: "The roof could be much more",
+    paragraph:
+      "These are early renderings of what our roof terrace could become. Nothing is decided. " +
+      "Before any design goes further, the committee wants each household's view: how you use the roof now, " +
+      "what you would change, and what would bring you up more often. Please answer for yourself, not for what you think neighbours want.",
+    meta: "About five minutes. Your answers save on this device as you go.",
+    crossfadeMs: 6500,
+    beforeAfterHeading: "Same view, today and one idea",
+    beforeAfterHint: "Drag the handle, or focus it and use the arrow keys.",
+    beforeLabel: "Today",
+    afterLabel: "Concept",
+  },
+  coverImages: [
+    { src: R + "cover-1.jpg", alt: "Rendering of the lounge strip along the south railing: two sofa groups with low tables under a large square umbrella, trees in planters on the left, the skyline beyond the glass rail", caption: "The lounge strip as sofa groups under shade" },
+    { src: R + "cover-2.jpg", alt: "Rendering of the dining area seen across the sedum bed: three wooden tables under a dark slatted pergola with woven lanterns and heaters, planters between the tables", caption: "Dining under a pergola by the grill" },
+    { src: R + "cover-3.jpg", alt: "Rendering of the west end paved and furnished: two sofas around a gas fire table, rust-coloured planters with trees and grasses, dining tables under umbrellas to the right", caption: "The planted rectangle as a paved fire-table lounge" },
+    { src: R + "cover-4.jpg", alt: "Rendering of the terrace at dusk: string lights and lanterns under the pergola, lit planters, a fire table near the railing and under-bench lighting along the parapet", caption: "The roof after dark, with lighting and fire" },
+  ],
+  beforeAfter: [
+    {
+      before: R + "before-after/V4-today.jpg",
+      after: R + "before-after/V4-after.jpg",
+      caption: "The dining area along the bulkhead. Left of the handle is the roof today; right is a concept.",
+    },
+  ],
+
+  /* 2. About you -------------------------------------------------------- */
+  about: {
+    heading: "About you",
+    nameLabel: "Your name",
+    unitLabel: "Unit number",
+    emailLabel: "Email",
+    optional: "Optional",
+    required: "Required",
+    note: "Your unit lets us count one response per home; name and email are only for follow-up, and results are shared as totals, never by unit.",
+    unitError: "Enter your unit number to continue.",
+    emailError: "That email does not look complete. Fix it or leave it blank.",
+  },
+
+  /* 3. Roof use --------------------------------------------------------- */
+  usage: {
+    heading: "How you use the roof now",
+    frequencyLabel: "In the last 30 days, how many times did you go up to the roof?",
+    frequencyOptions: ["None", "Once or twice", "3 to 5 times", "6 or more"],
+    stoppedLabel: "If you went up less than you would like, what stopped you?",
+    stoppedPlaceholder: "Too hot, nowhere comfortable to sit, nothing to do up there, did not think of it...",
+    valuesLabel: "What do you value most about the roof today?",
+    valuesHint: "Pick any that apply.",
+    values: [
+      { key: "views", label: "Views" },
+      { key: "sun", label: "Sun" },
+      { key: "pool", label: "Pool" },
+      { key: "grilling", label: "Grilling" },
+      { key: "quiet", label: "Quiet" },
+      { key: "socialising", label: "Socialising" },
+      { key: "other", label: "Other" },
+    ],
+    otherLabel: "What else do you value?",
+    optional: "Optional",
+  },
+
+  /* 4. The planted rectangle (shuffled per respondent) ------------------ */
+  rectangle: {
+    heading: "The planted rectangle",
+    lead: "The 17 by 45 foot sedum bed at the west end is the roof's largest single open area. Here are four things that could happen to it. Pick the one you would most like. The order is shuffled for each household.",
+    noViewLabel: "No strong view",
+    image: (o) => `${R}rectangle/${o.key}.jpg`,
+    options: [
+      { key: "keep", name: "Keep it as it is", text: "The sedum stays as planted. Keeps the green view and a cooler surface; the area stays something to look at rather than use." },
+      { key: "turf", name: "Replace it with artificial turf", text: "A flat lawn for games, kids and yoga. Removes the planted view, and turf runs much hotter than planting in summer sun." },
+      { key: "pave", name: "Pave it to match and furnish it", text: "Paving like the rest of the roof, with seating and tables on it. Adds usable floor; the planting goes for good." },
+      { key: "deck", name: "Build a raised deck over it", text: "A wood platform on top, furnished like the turf option with a lounge group and a row of chaises, with no roof-membrane work. Covers the planting while it is in place." },
+    ],
+  },
+
+  /* 5. Layout (shuffled). PLACEHOLDER labels and blurbs: replace once the
+        layout renders are separated from style. Images: layouts/<key>/1.png */
+  layoutStep: {
+    heading: "Layout: where things go",
+    lead: "Each option arranges seating, dining and shade differently. This is about arrangement only; style comes next.",
+    nonBinding: "Nothing here is binding. Your pick tells the committee which ideas to develop further. Order is shuffled.",
+    noViewLabel: "No strong view",
+  },
+  layouts: [
+    { key: "a", label: "Rooms along the railing", blurb: "The lounge strip becomes three separate rooms (a spot for two, a sofa group for six, a fire room); dining stays by the grill at tables for eight, six and four under umbrellas.", images: [R + "layouts/a/1.jpg", R + "layouts/a/2.jpg", R + "layouts/a/3.jpg", R + "layouts/a/4.jpg", R + "layouts/a/5.jpg"], captions: ["from the south-west corner", "the lounge strip", "across the planted area", "the dining area", "at dusk"] },
+    { key: "b", label: "Covered dining by the grill", blurb: "Dining stays next to the grills, at tables for eight, six and four under a new slatted pergola with heaters and big woven lanterns; the railing side becomes one long lounge of sofas, a fire table and daybeds.", images: [R + "layouts/b/1.jpg", R + "layouts/b/2.jpg", R + "layouts/b/3.jpg", R + "layouts/b/4.jpg", R + "layouts/b/5.jpg"], captions: ["from the south-west corner", "the lounge strip", "across the planted area", "the dining area", "at dusk"] },
+  ],
+
+  /* 6. Style (shuffled). Images: styles/<key>/1.png */
+  styleStep: {
+    heading: "Style: how it looks and feels",
+    lead: "The same roof in different materials and colours. Pick the one you would most like to see, whatever layout you chose.",
+    nonBinding: "Non-binding, like the layout question. Order is shuffled.",
+    noViewLabel: "No strong view",
+  },
+  styles: [
+    { key: "warm-teak", label: "Warm teak", blurb: "Honey-toned teak, oatmeal and sand cushions, bronze metal, olive trees in corten planters. Bright and natural by day.", images: [1, 2, 3, 4].map((n) => R + `styles/warm-teak/${n}.jpg`), captions: ["from the south-west corner", "the lounge strip", "the dining area", "at dusk"] },
+    { key: "evening-bronze", label: "Evening bronze", blurb: "Dark bronze frames, slate and charcoal cushions, wool throws, warm low lighting. Made for the evening.", images: [1, 2, 3, 4].map((n) => R + `styles/evening-bronze/${n}.jpg`), captions: ["from the south-west corner", "the lounge strip", "the dining area", "at dusk"] },
+  ],
+
+  /* 7. Elements: five-point scale per item ------------------------------ */
+  elementsStep: {
+    heading: "What would make the roof better?",
+    question: "How much would this improve your rooftop experience?",
+    scale: ["Not at all", "A little", "Somewhat", "A lot", "Essential"],
+    skipNudge: (n) => `${n} ${n === 1 ? "item is" : "items are"} not rated yet. Rate ${n === 1 ? "it" : "them"}, or tap Continue again to skip.`,
+  },
+  elements: [
+    { key: "heaters", label: "Heaters for cooler months" },
+    { key: "fire-tables", label: "Gas fire tables" },
+    { key: "shade", label: "Shade (sails or umbrellas)" },
+    { key: "tables-6", label: "Tables for six" },
+    { key: "tables-4", label: "Tables for four" },
+    { key: "tables-2", label: "Tables for two" },
+    { key: "sofas", label: "Sofas and lounge groups" },
+    { key: "daybeds", label: "Daybeds" },
+    { key: "planting", label: "More planting" },
+    { key: "lighting", label: "Evening lighting" },
+  ],
+
+  /* 9. Committee -------------------------------------------------------- */
+  committee: {
+    heading: "The roof committee",
+    question: "If you're interested in joining the roof committee, please explain why you're interested and why you feel you would be a good fit.",
+    optional: "Optional. Leave blank if you're not interested.",
+    emailPrompt: "Add an email so the committee can reach you",
+    emailHint: "Optional. You can also leave a note under your door.",
+  },
+
+  /* 10. General thoughts ------------------------------------------------ */
+  thoughts: {
+    heading: "Anything else?",
+    label: "General thoughts on the roof, the ideas here, or this survey",
+    optional: "Optional",
+    submit: "Send my answers",
+  },
+
+  thanks: {
+    heading: "Thank you",
+    body: "Your answers are in. We do not show running totals, so nobody is nudged by what others picked. The committee will share the results and its reasoning with every resident once the survey closes.",
+    again: "Start a new response on this device",
+  },
+
+  startLabel: "Start the survey",
+  stepLabel: (i, n) => `Part ${i} of ${n}`,
+  storageKey: "roof-survey-draft",
+};
