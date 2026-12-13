@@ -467,11 +467,17 @@ function renderRectangle() {
   ]);
 }
 
-function renderPick(stepCfg, list, orderKey, stateKey, hid) {
-  const items = state[orderKey].map((k) => list.find((x) => x.key === k)).filter(Boolean);
+// imagesFor(option) returns [{src, cap}] for the branch the resident is on (see surveyImages in config.js).
+function renderPick(stepCfg, list, orderKey, stateKey, hid, imagesFor) {
+  const items = state[orderKey].map((k) => list.find((x) => x.key === k)).filter(Boolean).map((o) => {
+    const ims = imagesFor(o);
+    return { ...o, images: ims.map((i) => i.src), captions: ims.map((i) => i.cap) };
+  });
+  const note = (stepCfg.branchNote || {})[state.rectangle];
   return el("section", { class: "step", "aria-labelledby": hid }, [
     el("h2", { id: hid, text: stepCfg.heading }),
     el("p", { class: "lead", text: stepCfg.lead }),
+    note ? el("p", { class: "hint", text: note }) : null,
     el("p", { class: "nonbinding", text: stepCfg.nonBinding }),
     imageCards({
       name: stateKey, legend: stepCfg.heading, items, selected: state[stateKey],
@@ -481,8 +487,12 @@ function renderPick(stepCfg, list, orderKey, stateKey, hid) {
   ]);
 }
 
-const renderLayout = () => renderPick(CONFIG.layoutStep, CONFIG.layouts, "layoutOrder", "layout", "h-layout");
-const renderStyle = () => renderPick(CONFIG.styleStep, CONFIG.styles, "styleOrder", "style", "h-style");
+const renderLayout = () => renderPick(CONFIG.layoutStep, CONFIG.layouts, "layoutOrder", "layout", "h-layout",
+  (o) => surveyImages(CONFIG.matrix.layoutViews, state.rectangle, o.key, CONFIG.matrix.layoutStyle));
+const renderStyle = () => renderPick(CONFIG.styleStep, CONFIG.styles, "styleOrder", "style", "h-style", (o) => {
+  const layout = CONFIG.layouts.some((l) => l.key === state.layout) ? state.layout : CONFIG.matrix.fallbackLayout;
+  return surveyImages(CONFIG.matrix.styleViews, state.rectangle, layout, o.key);
+});
 
 function renderElements() {
   const e = CONFIG.elementsStep;

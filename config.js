@@ -97,20 +97,26 @@ const CONFIG = {
     ],
   },
 
-  /* 5. Layout (shuffled). PLACEHOLDER labels and blurbs: replace once the
-        layout renders are separated from style. Images: layouts/<key>/1.png */
+  /* 5. Layout (shuffled). Images come from the branch matrix below: they follow the
+        resident's rectangle pick. */
   layoutStep: {
     heading: "Layout: where things go",
     lead: "Each option arranges seating, dining and shade differently. This is about arrangement only; style comes next.",
     nonBinding: "Nothing here is binding. Your pick tells the committee which ideas to develop further.",
     noViewLabel: "No strong view",
+    // Shown under the lead when the resident picked a replacement for the planted rectangle.
+    branchNote: {
+      turf: "The pictures show the west end with the lawn you picked.",
+      pave: "The pictures show the west end paved and furnished, as you picked.",
+      deck: "The pictures show the west end with the raised deck you picked.",
+    },
   },
   layouts: [
-    { key: "a", label: "Rooms along the railing", blurb: "The lounge strip becomes three separate rooms (a spot for two, a sofa group for six, a fire room); dining stays by the grill at tables for eight, six and four under umbrellas.", images: [R + "layouts/a/1.jpg", R + "layouts/a/2.jpg", R + "layouts/a/3.jpg", R + "layouts/a/4.jpg", R + "layouts/a/5.jpg"], captions: ["from the south-west corner", "the lounge strip", "across the planted area", "the dining area", "at dusk"] },
-    { key: "b", label: "Covered dining by the grill", blurb: "Dining stays next to the grills, at tables for eight, six and four under a new slatted pergola with heaters and big woven lanterns; the railing side becomes one long lounge of sofas, a fire table and daybeds.", images: [R + "layouts/b/1.jpg", R + "layouts/b/2.jpg", R + "layouts/b/3.jpg", R + "layouts/b/4.jpg", R + "layouts/b/5.jpg"], captions: ["from the south-west corner", "the lounge strip", "across the planted area", "the dining area", "at dusk"] },
+    { key: "a", label: "Rooms along the railing", blurb: "The lounge strip becomes three separate rooms (a spot for two, a sofa group for six, a fire room); dining stays by the grill at tables for eight, six and four under umbrellas." },
+    { key: "b", label: "Covered dining by the grill", blurb: "Dining stays next to the grills, at tables for eight, six and four under a new slatted pergola with heaters and big woven lanterns; the railing side becomes one long lounge of sofas, a fire table and daybeds." },
   ],
 
-  /* 6. Style (shuffled). Images: styles/<key>/1.png */
+  /* 6. Style (shuffled). Images follow the rectangle pick and the layout pick. */
   styleStep: {
     heading: "Style: how it looks and feels",
     lead: "The same roof in different materials and colours. Pick the one you would most like to see, whatever layout you chose.",
@@ -118,8 +124,8 @@ const CONFIG = {
     noViewLabel: "No strong view",
   },
   styles: [
-    { key: "warm-teak", label: "Warm teak", blurb: "Honey-toned teak, oatmeal and sand cushions, bronze metal, olive trees in corten planters. Bright and natural by day.", images: [1, 2, 3, 4].map((n) => R + `styles/warm-teak/${n}.jpg`), captions: ["from the south-west corner", "the lounge strip", "the dining area", "at dusk"] },
-    { key: "evening-bronze", label: "Evening bronze", blurb: "Dark bronze frames, slate and charcoal cushions, wool throws, warm low lighting. Made for the evening.", images: [1, 2, 3, 4].map((n) => R + `styles/evening-bronze/${n}.jpg`), captions: ["from the south-west corner", "the lounge strip", "the dining area", "at dusk"] },
+    { key: "warm-teak", label: "Warm teak", blurb: "Honey-toned teak, oatmeal and sand cushions, bronze metal, olive trees in corten planters. Bright and natural by day." },
+    { key: "evening-bronze", label: "Evening bronze", blurb: "Dark bronze frames, slate and charcoal cushions, wool throws, warm low lighting. Made for the evening." },
   ],
 
   /* 7. Elements: five-point scale per item ------------------------------ */
@@ -163,7 +169,44 @@ const CONFIG = {
     again: "Start a new response on this device",
   },
 
+  /* Branch images: every layout x style frame exists once per rectangle outcome, as
+     <rectangle>/<layout>/<style>/<view>.jpg under matrix.root. matrix.js (generated) lists the files
+     that exist. The layout question shows each layout in layoutStyle; the style question shows each
+     style on the layout the resident picked (fallbackLayout if they had no view). */
+  matrix: {
+    root: R + "m/",
+    layoutStyle: "warm-teak",
+    fallbackLayout: "a",
+    layoutViews: ["est", "lounge", "rect", "dining", "dusk"],
+    styleViews: ["est", "lounge", "dining", "dusk"],
+    showsBed: ["est", "rect", "dining", "dusk"],   // views where the rectangle is in frame
+    captions: {
+      est: "from the south-west corner", lounge: "the lounge strip", dining: "the dining area", dusk: "at dusk",
+      rect: { keep: "across the planted area", turf: "across the lawn", pave: "across the paved west end", deck: "across the deck" },
+    },
+  },
+
   startLabel: "Start the survey",
   stepLabel: (i, n) => `Part ${i} of ${n}`,
   storageKey: "roof-survey-draft",
 };
+
+/* The images for one option: [{src, cap}] for the given views on a rectangle outcome, layout and style.
+   A view that shows the rectangle is dropped when its frame for that outcome does not exist, so a
+   resident who picked paving is never shown the planted bed; other views fall back to the as-is frame. */
+function surveyImages(views, rect, layout, style) {
+  const m = CONFIG.matrix;
+  const have = new Set(typeof MATRIX_FILES === "undefined" ? [] : MATRIX_FILES);
+  const r = !rect || rect === "no-view" ? "keep" : rect;
+  const out = [];
+  for (const v of views) {
+    let f = `${r}/${layout}/${style}/${v}.jpg`;
+    if (!have.has(f)) {
+      if (r !== "keep" && m.showsBed.includes(v)) continue;
+      f = `keep/${layout}/${style}/${v}.jpg`;
+      if (!have.has(f)) continue;
+    }
+    out.push({ src: m.root + f, cap: v === "rect" ? m.captions.rect[r] : m.captions[v] });
+  }
+  return out;
+}
