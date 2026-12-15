@@ -5,6 +5,7 @@ const MATRIX_FILES = [
  "deck/a/evening-bronze/dusk.jpg",
  "deck/a/evening-bronze/est.jpg",
  "deck/a/evening-bronze/rect.jpg",
+ "deck/a/plan.jpg",
  "deck/a/warm-teak/dining.jpg",
  "deck/a/warm-teak/dusk.jpg",
  "deck/a/warm-teak/est.jpg",
@@ -13,6 +14,7 @@ const MATRIX_FILES = [
  "deck/b/evening-bronze/dusk.jpg",
  "deck/b/evening-bronze/est.jpg",
  "deck/b/evening-bronze/rect.jpg",
+ "deck/b/plan.jpg",
  "deck/b/warm-teak/dining.jpg",
  "deck/b/warm-teak/dusk.jpg",
  "deck/b/warm-teak/est.jpg",
@@ -22,6 +24,7 @@ const MATRIX_FILES = [
  "keep/a/evening-bronze/est.jpg",
  "keep/a/evening-bronze/lounge.jpg",
  "keep/a/evening-bronze/rect.jpg",
+ "keep/a/plan.jpg",
  "keep/a/warm-teak/dining.jpg",
  "keep/a/warm-teak/dusk.jpg",
  "keep/a/warm-teak/est.jpg",
@@ -32,6 +35,7 @@ const MATRIX_FILES = [
  "keep/b/evening-bronze/est.jpg",
  "keep/b/evening-bronze/lounge.jpg",
  "keep/b/evening-bronze/rect.jpg",
+ "keep/b/plan.jpg",
  "keep/b/warm-teak/dining.jpg",
  "keep/b/warm-teak/dusk.jpg",
  "keep/b/warm-teak/est.jpg",
@@ -41,6 +45,7 @@ const MATRIX_FILES = [
  "pave/a/evening-bronze/dusk.jpg",
  "pave/a/evening-bronze/est.jpg",
  "pave/a/evening-bronze/rect.jpg",
+ "pave/a/plan.jpg",
  "pave/a/warm-teak/dining.jpg",
  "pave/a/warm-teak/dusk.jpg",
  "pave/a/warm-teak/est.jpg",
@@ -49,6 +54,7 @@ const MATRIX_FILES = [
  "pave/b/evening-bronze/dusk.jpg",
  "pave/b/evening-bronze/est.jpg",
  "pave/b/evening-bronze/rect.jpg",
+ "pave/b/plan.jpg",
  "pave/b/warm-teak/dining.jpg",
  "pave/b/warm-teak/dusk.jpg",
  "pave/b/warm-teak/est.jpg",
@@ -57,6 +63,7 @@ const MATRIX_FILES = [
  "turf/a/evening-bronze/dusk.jpg",
  "turf/a/evening-bronze/est.jpg",
  "turf/a/evening-bronze/rect.jpg",
+ "turf/a/plan.jpg",
  "turf/a/warm-teak/dining.jpg",
  "turf/a/warm-teak/dusk.jpg",
  "turf/a/warm-teak/est.jpg",
@@ -65,8 +72,13 @@ const MATRIX_FILES = [
  "turf/b/evening-bronze/dusk.jpg",
  "turf/b/evening-bronze/est.jpg",
  "turf/b/evening-bronze/rect.jpg",
+ "turf/b/plan.jpg",
  "turf/b/warm-teak/dining.jpg",
  "turf/b/warm-teak/dusk.jpg",
  "turf/b/warm-teak/est.jpg",
  "turf/b/warm-teak/rect.jpg"
 ];
+/* Floor-plan key per layout: [number, name]; "__bed__" is the planted rectangle, named by outcome in config.js. */
+const PLAN_LEGEND = {"a": [["1", "bistro for two"], ["2", "two chairs at the north rail"], ["3", "daybeds, north-west corner"], ["4", "north lounge"], ["5", "square table for four"], ["6", "table for eight"], ["7", "grill island stools"], ["8", "round table for six"], ["9", "two-seat spot"], ["10", "six-seat sofa group"], ["11", "fire-table group"], ["12", "drink rail at the south-west corner"], ["13", "__bed__"]], "b": [["1", "two chairs at the north rail"], ["2", "daybeds, north-west corner"], ["3", "north lounge"], ["4", "square table for four"], ["5", "table for six"], ["6", "grill island stools"], ["7", "table for eight"], ["8", "daybeds by the hedge"], ["9", "fire-table group"], ["10", "lounge group"], ["11", "bistro for two"], ["12", "drink rail at the south-west corner"], ["13", "__bed__"]]};
+/* Elements that have a picture (renders/survey/elements/<key>.jpg). */
+const ELEMENT_FILES = ["daybeds", "fire-tables", "heaters", "lighting", "planting", "shade", "sofas", "tables-2", "tables-4", "tables-6"];

@@ -356,3 +356,10 @@ input[aria-invalid="true"], input[aria-invalid="true"]:focus { border-color: var
 .car-dot { width: 7px; height: 7px; border-radius: 50%; background: #c9cfd1; }
 .car-dot.on { background: var(--accent, #2f6f73); }
 .car-count { font-size: 13px; color: var(--muted); }
+
+/* Floor-plan key under a layout card; picture on an element row */
+.card-key { display: block; margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.card-key-label { display: block; font-weight: 600; color: var(--ink); }
+.card-key-item { display: inline-block; margin-right: 12px; white-space: nowrap; }
+.card-key-item b { display: inline-block; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #204a4d; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.likert-pic { clear: both; display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-s); margin-bottom: 10px; background: var(--line); }

@@ -130,6 +130,7 @@ const CONFIG = {
 
   /* 7. Elements: five-point scale per item ------------------------------ */
   elementsStep: {
+    imageRoot: R + "elements/",   // <key>.jpg, shown when matrix.js lists the key in ELEMENT_FILES
     heading: "What would make the roof better?",
     question: "How much would this improve your rooftop experience?",
     scale: ["Not at all", "A little", "Somewhat", "A lot", "Essential"],
@@ -177,11 +178,13 @@ const CONFIG = {
     root: R + "m/",
     layoutStyle: "warm-teak",
     fallbackLayout: "a",
-    layoutViews: ["est", "lounge", "rect", "dining", "dusk"],
+    layoutViews: ["est", "plan", "lounge", "rect", "dining", "dusk"],
     styleViews: ["est", "lounge", "dining", "dusk"],
-    showsBed: ["est", "rect", "dining", "dusk"],   // views where the rectangle is in frame
+    showsBed: ["est", "plan", "rect", "dining", "dusk"],   // views where the rectangle is in frame
+    planKeyLabel: "On the floor plan:",
+    bedName: { keep: "the planted bed", turf: "lawn with lounge chairs and chaises", pave: "paved, with a fire-table group and a second lounge", deck: "raised deck with lounge chairs and chaises" },
     captions: {
-      est: "from the south-west corner", lounge: "the lounge strip", dining: "the dining area", dusk: "at dusk",
+      est: "from the south-west corner", plan: "floor plan, north at the top", lounge: "the lounge strip", dining: "the dining area", dusk: "at dusk",
       rect: { keep: "across the planted area", turf: "across the lawn", pave: "across the paved west end", deck: "across the deck" },
     },
   },
@@ -200,13 +203,18 @@ function surveyImages(views, rect, layout, style) {
   const r = !rect || rect === "no-view" ? "keep" : rect;
   const out = [];
   for (const v of views) {
-    let f = `${r}/${layout}/${style}/${v}.jpg`;
+    const file = (rr) => (v === "plan" ? `${rr}/${layout}/plan.jpg` : `${rr}/${layout}/${style}/${v}.jpg`);
+    let f = file(r);
     if (!have.has(f)) {
       if (r !== "keep" && m.showsBed.includes(v)) continue;
-      f = `keep/${layout}/${style}/${v}.jpg`;
+      f = file("keep");
       if (!have.has(f)) continue;
     }
-    out.push({ src: m.root + f, cap: v === "rect" ? m.captions.rect[r] : m.captions[v] });
+    const item = { src: m.root + f, cap: v === "rect" ? m.captions.rect[r] : m.captions[v] };
+    if (v === "plan" && typeof PLAN_LEGEND !== "undefined" && PLAN_LEGEND[layout]) {
+      item.key = PLAN_LEGEND[layout].map(([n, name]) => [n, name === "__bed__" ? m.bedName[r] : name]);
+    }
+    out.push(item);
   }
   return out;
 }

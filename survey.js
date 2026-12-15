@@ -278,6 +278,10 @@ function imageCards({ name, legend, items, selected, onPick, noViewLabel, placeh
           media,
           el("span", { class: "card-title" }, [el("span", { class: "choice-mark", "aria-hidden": "true" }), it.label]),
           el("span", { class: "card-text", text: it.blurb }),
+          it.planKey ? el("span", { class: "card-key" }, [
+            el("span", { class: "card-key-label", text: CONFIG.matrix.planKeyLabel }),
+            ...it.planKey.map(([n, name]) => el("span", { class: "card-key-item" }, [el("b", { text: n }), " " + name])),
+          ]) : null,
         ]),
       ])
     );
@@ -471,7 +475,8 @@ function renderRectangle() {
 function renderPick(stepCfg, list, orderKey, stateKey, hid, imagesFor) {
   const items = state[orderKey].map((k) => list.find((x) => x.key === k)).filter(Boolean).map((o) => {
     const ims = imagesFor(o);
-    return { ...o, images: ims.map((i) => i.src), captions: ims.map((i) => i.cap) };
+    const plan = ims.find((i) => i.key);
+    return { ...o, images: ims.map((i) => i.src), captions: ims.map((i) => i.cap), planKey: plan ? plan.key : null };
   });
   const note = (stepCfg.branchNote || {})[state.rectangle];
   return el("section", { class: "step", "aria-labelledby": hid }, [
@@ -502,6 +507,9 @@ function renderElements() {
     list.append(
       el("fieldset", { class: "likert" }, [
         el("legend", { class: "likert-label", text: item.label }),
+        typeof ELEMENT_FILES !== "undefined" && ELEMENT_FILES.includes(item.key)
+          ? el("img", { class: "likert-pic", src: img(e.imageRoot + item.key + ".jpg"), alt: "", loading: "lazy", decoding: "async" })
+          : null,
         el("div", { class: "likert-row" }, e.scale.map((label, i) => {
           const v = i + 1;
           return el("label", { class: "likert-opt" }, [
